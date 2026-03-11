@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Ravenswood Affair — Case Files</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">🕵️ Detective<span>/CASES</span></div>
+    <button class="tab active" onclick="showPage('home')">HOME</button>
+    <button class="tab" onclick="showPage('investigate')">INVESTIGATE</button>
+    <button class="tab" onclick="showPage('leaderboard')">LEADERBOARD</button>
+    <button class="tab" onclick="showPage('forum')">FORUM</button>
+    <div class="score-badge">⭐ <span id="score-nav">0</span></div>
+  </nav>
+
+  <!-- HOME -->
+  <div class="page active" id="home">
+    <div class="case-banner">
+      <h1>☠ The Ravenswood Affair</h1>
+      <p>Millionaire Victor Ravenswood found dead in his locked study. 11:47 PM. Three suspects, one killer. <strong>You
+          are the detective.</strong></p>
+      <div class="case-meta">
+        <span class="meta-tag">📁 CASE #0042</span>
+        <span class="meta-tag">🕐 ACTIVE</span>
+        <span class="meta-tag">🔒 HARD</span>
+        <span class="badge-new">NEW</span>
+      </div>
+      <div class="progress-bar mt8">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <small style="color:var(--dim);font-size:.75rem">Progress: <span id="progress-pct">0</span>%</small>
+      <div class="mt16" style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="showPage('investigate');startCase()">🔍 BEGIN INVESTIGATION</button>
+        <button class="btn btn-outline" onclick="resetGame()">↺ RESTART</button>
+      </div>
+    </div>
+    
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">📋 CASE BRIEF</div>
+        <p style="font-size:.85rem;color:var(--dim);line-height:1.7">Victor found slumped at his desk. Safe emptied, no
+          forced entry. Murder weapon: blunt object. Three suspects on the estate that night.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 YOUR STATS</div>
+        <div style="font-size:.85rem;color:var(--dim)">
+          <div class="flex-between mt8"><span>Clues Collected</span><span style="color:var(--gold)"
+              id="stat-clues">0/5</span></div>
+          <div class="flex-between mt8"><span>Suspects Interrogated</span><span style="color:var(--gold)"
+              id="stat-suspects">0/3</span></div>
+          <div class="flex-between mt8"><span>Score</span><span style="color:var(--gold)" id="stat-score">0</span></div>
+          <div class="flex-between mt8"><span>Time</span><span style="color:var(--gold)" id="stat-time">00:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">🏅 PRICING TIERS</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+      <div class="card" style="border-color:var(--dim)">
+        <div class="card-title" style="color:var(--dim)">FREE</div>
+        <p style="font-size:.8rem;color:var(--dim)">• 1 Base Mystery Case<br>• Basic Leaderboard<br>• 3 Suspects</p>
+      </div>
+      <div class="card" style="border-color:var(--gold)">
+        <div class="card-title">⭐ PREMIUM</div>
+        <p style="font-size:.8rem;color:var(--dim)">• Advanced Cases<br>• Timed Challenge Mode<br>• Achievement Badges
+        </p>
+      </div>
+      <div class="card" style="border-color:var(--accent)">
+        <div class="card-title" style="color:var(--accent)">👑 ELITE</div>
+        <p style="font-size:.8rem;color:var(--dim)">• All Cases + DLC<br>• Ranking Tiers<br>• Forum Access</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVESTIGATE -->
+  <div class="page" id="investigate">
+    <div id="main-view">
+      <div class="flex-between">
+        <div class="section-title" style="margin:0">🔍 EVIDENCE ROOM</div>
+        <div style="font-size:.8rem;color:var(--dim)">Tap cards to examine</div>
+      </div>
+      <div class="clue-grid mt16" id="clue-grid"></div>
+      <div class="section-title">👤 SUSPECTS</div>
+      <div class="suspect-grid" id="suspect-grid"></div>
+      <hr>
+      <div class="accusation-panel">
+        <h3>⚖ FINAL ACCUSATION</h3>
+        <p style="font-size:.85rem;color:var(--dim);margin-bottom:16px">Wrong accusations cost 150 points. Choose
+          wisely.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <select id="accusation-select">
+            <option value="">— Select Suspect —</option>
+            <option value="butler">Edmund the Butler</option>
+            <option value="neighbor">Margaret the Neighbor</option>
+            <option value="housekeeper">Rosa the Housekeeper</option>
+          </select>
+          <button class="btn btn-danger" onclick="accuse()">⚖ ACCUSE</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="interrogation-view">
+      <button class="btn btn-outline" style="margin-bottom:16px" onclick="exitQ()">← BACK</button>
+      <div class="dialogue-box">
+        <div class="dialogue-speaker" id="suspect-speaker"></div>
+        <div class="dialogue-text" id="dialogue-text"></div>
+      </div>
+      <div class="choices" id="choice-list"></div>
+      <div id="itg-result" style="display:none;margin-top:16px" class="card">
+        <div id="itg-text" style="font-size:.85rem;line-height:1.7"></div>
+        <button class="btn mt16" onclick="exitQ()">← BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="page" id="leaderboard">
+    <div class="flex-between" style="margin-bottom:16px">
+      <div class="section-title" style="margin:0">🏆 LEADERBOARD</div>
+      <button class="btn btn-outline" onclick="clearLB()" style="font-size:.75rem;padding:6px 12px">CLEAR</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>DETECTIVE</th>
+            <th>SCORE</th>
+            <th>TIME</th>
+            <th>TIER</th>
+          </tr>
+        </thead>
+        <tbody id="lb-body"></tbody>
+      </table>
+      <div id="lb-empty" class="empty-state">No cases solved yet. Be first!</div>
+    </div>
+  </div>
+
+  <!-- FORUM -->
+  <div class="page" id="forum">
+    <div class="section-title">💬 DETECTIVE FORUM</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">POST A THEORY</div>
+      <textarea class="forum-input" id="forum-input" placeholder="Share deductions with other detectives..."></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+        <input type="text" id="forum-name" placeholder="Your alias" style="width:200px">
+        <button class="btn" onclick="postForum()">POST</button>
+      </div>
+    </div>
+    <div id="forum-posts"></div>
+  </div>
+
+  <!-- RESULT OVERLAY -->
+  <div id="result-overlay">
+    <div class="result-box" id="result-box">
+      <h2 id="res-title"></h2>
+      <div class="result-score" id="res-score"></div>
+      <p id="res-story"></p>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn" onclick="saveScore()">💾 SAVE SCORE</button>
+        <button class="btn btn-outline" onclick="closeResult()">✕ CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <script src="script.js"></script>
+</body>
+
+</html>
